@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>냉털 도우미</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="냉털">
+<meta name="theme-color" content="#f2f4f6" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#101013" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#f2f4f6;--card:#fff;--ink:#191f28;--sub:#6b7684;--fill:#f2f4f6;--line:#e5e8eb;--blue:#2272eb;--soft:#e8f3ff;--softink:#1b64da;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#101013;--card:#1c1c21;--ink:#f2f4f6;--sub:#9ea6b0;--fill:#2b2b32;--line:#2f2f37;--blue:#3182f6;--soft:#1e2d45;--softink:#8ec0ff;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.45 Pretendard,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.01em;word-break:keep-all}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer;border:0;background:var(--card);border-radius:12px;padding:9px 14px;font-weight:600}button.on{background:var(--blue);color:#fff}button:disabled{opacity:.4}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+input{background:var(--fill);border:0;border-radius:12px;padding:12px 14px;min-width:0}
+main{max-width:520px;margin:0 auto;padding:20px 16px 40px}.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.small{font-size:13px;color:var(--sub)}
+.head h1{font-size:26px;line-height:1.3;margin:2px 4px 16px}.head p{margin:0 4px}
+.topnav{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px}
+#places,#views{display:flex;background:var(--line);border-radius:14px;padding:4px}
+#places button,#views button{background:transparent;color:var(--sub);padding:8px 14px;white-space:nowrap}#places button.on,#views button.on{background:var(--card);color:var(--ink)}
+.door{display:block;width:100%;position:relative;text-align:left;background:var(--card);border-radius:22px;padding:18px 44px 18px 20px;margin-bottom:10px}
+.door::after{content:"›";position:absolute;right:20px;top:14px;font-size:26px;color:var(--sub)}
+.door strong{display:inline-block;font-size:18px;font-weight:700;margin-right:8px}.door .peek{display:flex;gap:6px;margin-top:12px}.door:active{transform:scale(.98)}
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:10px}.bar b{font-size:19px}#back{padding:6px 12px}
+.meter{flex:1;height:8px;border-radius:9px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--blue)}
+.cab{background:var(--card);border-radius:24px;padding:6px 12px 14px}
+.shelf{display:flex;align-items:flex-end;justify-content:space-around;gap:4px;min-height:84px;padding:14px 0 10px;border-bottom:1px solid var(--line)}.shelf:last-child{border:0}
+.food{background:none;padding:0;min-width:0;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-weight:500}
+.food .pic{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;max-width:100%}.emo{line-height:1.15}
+.food .tag{font-size:12px;max-width:100%;overflow-wrap:anywhere}.food .am{display:block;color:var(--softink);font-weight:700}.food.lifted{opacity:.3}
+.ghost{position:fixed;z-index:9;pointer-events:none;transform:translate(-50%,-60%) scale(1.08)}
+#drops{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;gap:8px;justify-content:center;padding:14px;background:var(--card);border-radius:24px 24px 0 0}
+#drops div{flex:1;max-width:200px;text-align:center;border-radius:16px;padding:18px 4px;background:var(--soft);color:var(--softink);font-weight:700}#drops div.over{background:var(--blue);color:#fff}
+.addBtn{display:block;width:100%;height:54px;margin-top:10px;background:var(--soft);color:var(--softink);border-radius:16px;font-size:16px}
+details summary{padding:4px}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere;border-radius:18px;padding:12px 15px;margin-bottom:8px;max-width:88%}.me{background:var(--blue);color:#fff;margin-left:auto;width:fit-content}.ai{background:var(--card)}
+#chips button{color:var(--softink);background:var(--soft)}#form{display:flex;gap:6px;margin-top:10px}#q{flex:1;background:var(--card)}
+.shade{position:fixed;inset:0;z-index:5;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center}
+.sheet{position:relative;background:var(--card);width:100%;max-width:520px;max-height:94%;overflow:auto;border-radius:28px 28px 0 0;padding:20px 20px 24px;text-align:center}
+.x{position:absolute;right:14px;top:14px;width:40px;height:40px;padding:0;font-size:22px;line-height:1;background:transparent;color:var(--sub)}
+.hero{width:92px;height:92px;margin:0 auto;border-radius:30px;background:var(--fill);display:flex;align-items:center;justify-content:center}
+.title{display:block;width:100%;background:transparent;text-align:center;font-size:20px;font-weight:700;padding:8px}.title:focus{background:var(--fill)}
+.step{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0 12px}
+.step button{width:52px;height:52px;border-radius:18px;font-size:28px;line-height:1;padding:0;flex:none;background:var(--fill)}
+.num{width:170px;background:transparent;text-align:center;font-size:44px;font-weight:800;padding:0;-moz-appearance:textfield}.num::-webkit-inner-spin-button{display:none}.num::placeholder{color:var(--line)}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}.chips button{min-width:34px;padding:7px 8px;background:var(--fill);color:var(--sub)}.chips button.on{background:var(--soft);color:var(--softink)}
+.panel{margin-top:20px;text-align:left}.panel h3{margin:0 0 8px 4px;font-size:13px;color:var(--sub)}
+.seg{display:flex;background:var(--fill);border-radius:14px;padding:4px;margin-top:6px}.seg button{flex:1;background:transparent;color:var(--sub);padding:9px 4px}.seg button.on{background:var(--card);color:var(--ink)}
+.sizes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.sizes button{background:var(--fill);padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;font-size:13px;color:var(--sub)}.sizes button.on{background:var(--soft);color:var(--softink)}
+.wide{display:block;width:100%;margin-top:22px;height:56px;font-size:17px;border-radius:16px}#sGone,#aGo,#sUndo{background:var(--blue);color:#fff}
+#sBig{font-size:26px;font-weight:800;margin:20px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.cab{display:flex;gap:8px;padding:0;background:transparent}
+.col{min-width:0;display:flex;flex-direction:column}.col.inner{flex:62}.col.pocket{flex:38}
+.col h4{margin:0 0 6px 4px;font-size:12px;color:var(--sub)}
+.zone{position:relative;flex:1;border-radius:20px;background-color:var(--card);overflow:hidden}.board{position:absolute;left:0;right:0;height:3px;background:var(--line)}.pocket .board{background:var(--card)}
+.pocket .zone{background-color:var(--soft);border:3px solid var(--line)}
+.zone .food{position:absolute;transform:translate(-50%,-100%)}.zone .food .tag{font-size:11.5px}
+.ghost{transform:translate(-50%,-100%) scale(1.08)}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}.tools button{font-size:13px;padding:6px 10px;background:var(--fill);white-space:nowrap}
+.count{display:flex;align-items:center;gap:4px}.count b{min-width:44px;text-align:center}.tools .count button{width:34px;height:34px;padding:0;font-size:20px;line-height:1}
+.per{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;font-size:14px;color:var(--sub)}.per input{width:84px;text-align:center;padding:8px}.per button{background:var(--fill);padding:8px 12px;min-width:42px}.per b{color:var(--softink)}
+.hero{width:72px;height:72px;border-radius:24px}.panel{margin-top:16px}
+#sDone{background:var(--blue);color:#fff;margin-top:18px}#sGone{background:transparent;color:#d9363e;margin-top:4px;height:44px;font-size:15px}
+.sheet{padding:14px 18px 14px}.x{top:6px;right:8px;width:36px;height:36px}
+.hero{width:48px;height:48px;border-radius:16px}.title{font-size:17px;padding:4px}
+.step{gap:8px;margin:4px 0 8px}.step button{width:34px;height:34px;border-radius:11px;font-size:20px}
+.num{width:84px;height:36px;font-size:22px;font-weight:700;background:var(--fill);border-radius:11px}
+.chips button{min-width:32px;padding:4px 7px;font-size:13px;border-radius:9px}
+.per{margin-top:8px;font-size:13px}.per input{width:70px;padding:5px;font-size:14px}.per button{padding:5px 8px;min-width:34px;font-size:13px}
+.panel{margin-top:10px}.panel h3{margin-bottom:0;font-size:12px}.seg{margin-top:4px;padding:3px;border-radius:11px}.seg button{padding:5px 4px;font-size:13px;border-radius:9px}
+.sizes{margin-top:4px}.sizes button{padding:4px;font-size:12px;border-radius:10px}
+.wide{height:44px;margin-top:12px;font-size:15px;border-radius:13px}#sDone{margin-top:12px}#sGone{height:34px;font-size:13px;margin-top:2px}
+.gauge{display:flex;align-items:center;gap:8px;width:100%;background:transparent;padding:4px 0;margin-bottom:8px;font-weight:500}.gauge .meter{display:block}.gauge .small:last-child{color:var(--softink);font-weight:700}
+.calib{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--card);border-radius:16px;padding:10px 12px;margin-bottom:10px}.calib .small{width:100%}.calib input{flex:1;padding:0;accent-color:var(--blue)}.calib b{min-width:42px;text-align:right}
+#sPerUnit,#nPerUnit{margin-top:6px}
+.per{flex-wrap:wrap;gap:6px}.per .chips{width:100%}.per input{width:110px;font-size:18px;font-weight:700;padding:6px}.step{margin-top:8px}
+.per button#pMinus,.per button#pPlus{min-width:34px;height:34px;font-size:18px}.step button:disabled,.per button:disabled{opacity:.3}
+#keyBox{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px}#keyBox input{width:100%;margin:10px 0 8px}#keyBox a{color:var(--softink)}
+.backup{display:flex;justify-content:center;gap:8px;margin-top:22px}.backup button{font-size:13px;color:var(--sub);background:transparent}
+</style>
+</head>
+<body>
+<main>
+<div class="head"><p class="small" id="eaten">냉털 도우미</p><h1 id="summary">불러오는 중…</h1></div>
+<div class="topnav"><div id="places"></div><nav id="views"></nav></div>
+
+<section id="home">
+  <div id="furniture"></div>
+  <div class="backup"><button type="button" id="exportBtn">백업 저장</button><button type="button" id="importBtn">백업 불러오기</button><input type="file" id="importFile" accept=".json,application/json" hidden></div>
+  </section>
+
+<section id="inside" hidden>
+  <div class="bar"><button type="button" id="back">‹ 뒤로</button><b id="boxName"></b></div>
+  <button type="button" class="gauge" id="gauge" aria-expanded="false"><span class="meter"><i id="fill"></i></span><span class="small" id="fillText"></span><span class="small">맞추기</span></button>
+  <div class="calib" id="calib" hidden><span class="small">지금 얼마나 찼어요?</span><input type="range" id="calibRange" min="5" max="100" step="5" aria-label="지금 찬 정도"><b id="calibText"></b><button type="button" class="on" id="calibSave">저장</button></div>
+  <div class="tools"><span class="count"><button type="button" id="less" aria-label="칸 줄이기">−</button><b id="shelfN"></b><button type="button" id="more" aria-label="칸 늘리기">+</button></span><span class="row"><button type="button" id="doorBtn"></button><button type="button" id="tidy">가지런히</button></span></div>
+  <div class="cab" id="cab"></div>
+  <div id="drops" hidden></div>
+  <button type="button" class="addBtn" id="openAdd">+ 재료 넣기</button>
+  <details style="margin-top:10px"><summary class="small">여기서 다 먹은 것 <span id="goneN">0</span>개</summary><div class="row" id="goneList" style="margin-top:8px"></div></details>
+</section>
+
+<section id="chat" hidden>
+  <p class="small">남은 재료를 보고 답해요. "새우 200g 썼어"처럼 말하면 재고에도 반영해요. Gemini가 답해요. <button type="button" id="keyChange">키 바꾸기</button></p>
+  <div id="keyBox" hidden><b>Gemini API 키를 한 번만 넣어주세요</b>
+    <p class="small"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>에서 만들 수 있어요. 키는 이 기기에만 저장돼요. 무료 등급은 보낸 내용이 Google 제품 개선에 쓰여요.</p>
+    <input type="password" id="keyInput" placeholder="API 키 붙여넣기" autocomplete="off"><button type="button" class="on" id="keySave">저장</button></div>
+  <div class="row" id="chips" style="margin-bottom:10px"></div>
+  <div id="log" aria-live="polite"></div>
+  <form id="form"><input id="q" placeholder="오늘 저녁 뭐 먹지?" autocomplete="off"><button class="on" id="send">보내기</button></form>
+</section>
+<p class="small" id="saveState"></p>
+</main>
+
+<div class="shade" id="shade" hidden><div class="sheet" role="dialog" aria-modal="true">
+  <button type="button" class="x" id="sClose" aria-label="닫기">×</button>
+  <div class="hero" id="sName"></div>
+  <input class="title" id="rName" aria-label="재료 이름 (눌러서 수정)">
+  <div id="sBig" hidden>다 먹었어요 🎉</div>
+  <div id="sQty">
+    <div class="per"><button type="button" id="pMinus" aria-label="용량 줄이기">−</button><input id="sPer" type="number" min="0" step="any" inputmode="decimal" placeholder="용량" aria-label="하나의 용량"><button type="button" id="pPlus" aria-label="용량 늘리기">+</button><div class="chips" id="sPerUnit" aria-label="용량 단위"></div></div>
+    <div class="step"><span>×</span><button type="button" id="sMinus" aria-label="하나 빼기">−</button><input class="num" id="sAmt" type="number" min="0" step="any" inputmode="decimal" placeholder="-" aria-label="몇 개 (안 써도 됨)"><button type="button" id="sPlus" aria-label="하나 더하기">+</button><span>개 (선택)</span></div>
+  </div>
+  <div class="panel"><h3>어디에 둘까</h3><div id="sMove"></div></div>
+  <button type="button" class="wide" id="sDone">완료</button><button type="button" class="wide" id="sGone">다 먹었어요</button><button type="button" class="wide" id="sUndo" hidden>되돌리기</button>
+</div></div>
+<div class="shade" id="addShade" hidden><form class="sheet" id="addForm">
+  <button type="button" class="x" id="aClose" aria-label="닫기">×</button>
+  <div class="hero" id="aHero"></div>
+  <input class="title" id="nName" placeholder="예: 닭가슴살" aria-label="새 재료 이름" required autocomplete="off">
+  <div class="per"><input id="nPer" type="number" min="0" step="any" inputmode="decimal" placeholder="용량" aria-label="하나의 용량"><div class="chips" id="nPerUnit" aria-label="용량 단위"></div></div>
+  <div class="step"><span>×</span><button type="button" id="nMinus" aria-label="하나 빼기">−</button><input class="num" id="nAmt" type="number" min="0" step="any" inputmode="decimal" placeholder="-" aria-label="몇 개"><button type="button" id="nPlus" aria-label="하나 더하기">+</button><span>개 (선택)</span></div>
+  <div class="panel"><h3>어디에 둘까</h3><div id="aMove"></div></div>
+  <button class="wide" id="aGo">넣기</button>
+</form></div>
+<script>
+const $=id=>document.getElementById(id);
+const PLACES=["집","회사"],UNITS=["g","kg","ml","개","팩","봉","캔","장","인분"],COUNT=["개","팩","봉","캔","장","인분"];
+const NAMES={"냉동":"냉동실","냉장":"냉장실","상온":"펜트리"};
+const ICONS=[["새우젓","🫙"],["새우가루","🧂"],["홍합가루","🧂"],["표고가루","🧂"],["고춧가루","🌶️"],["찹쌀가루","🌾"],["아몬드가루","🌰"],["팬케이크","🥞"],["옥수수","🌽"],["닭","🍗"],["목살","🥩"],["안심","🥩"],["양지","🥩"],["스팸","🥫"],["참치액","🍶"],["참치","🐟"],["풀치","🐟"],["새우","🦐"],["홍합","🦪"],["블루베리잼","🫙"],["블루베리","🫐"],["열대","🥭"],["귤","🍋"],["레몬차","🍵"],["레몬","🍋"],["사과농축","🧃"],["사과","🍎"],["당근","🥕"],["양파","🧅"],["마늘","🧄"],["버터","🧈"],["두부","🥡"],["요거트","🥛"],["두유","🥛"],["연유","🥛"],["김치","🥬"],["김","🍙"],["식빵","🍞"],["파스타","🍝"],["라이스페이퍼","⚪"],["춘권","🥟"],["햇반","🍚"],["누룽지","🍘"],["쌀","🌾"],["밀","🌾"],["잡곡","🌾"],["콩","🫘"],["아몬드","🌰"],["씨","🎃"],["들깨","🌱"],["미역","🌿"],["다시마","🌿"],["매생이","🌿"],["잼","🫙"],["페스토","🫙"],["퓨레","🍅"],["카레","🍛"],["오일","🫒"],["국물팩","🍲"],["차","🍵"],["코코넛","🥥"],["쉐이크","🥤"],["간식","🍪"],["후추","🧂"]];
+const icon=n=>(ICONS.find(([k])=>n.includes(k))||[0,"🫙"])[1];
+function sticker(n,px){const e=el("span",icon(n),"emo");e.style.fontSize=Math.round(px*.72)+"px";e.setAttribute("aria-hidden","true");return e}
+let items=[],place="집",view="home",box=null,openId=null,doc=null,sample=null,history=[],ready=false,pending=0,saving=Promise.resolve();
+
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function btn(text,fn,on){const b=el("button",text,on?"on":"");b.type="button";b.onclick=fn;return b}
+const num=v=>Math.round(v*10)/10;
+const amountText=(a,u)=>(u==="g"||u==="ml")&&a>=1000?num(a/1000)+(u==="g"?"kg":"L"):num(a)+u;
+function label(i){
+  if(i.per){const t=amountText(i.per,i.perUnit||"g");return i.amount!=null&&i.amount!==1?`${t}×${num(i.amount)}개`:t}
+  if(i.amount==null)return"";if((i.unit==="g"||i.unit==="ml")&&i.amount>=1000)return num(i.amount/1000)+(i.unit==="g"?"kg":"L");return num(i.amount)+i.unit}
+const MUL={kg:1000,L:1000},total=i=>i.per*(MUL[i.perUnit]||1)*(i.amount??1);
+const ratio=i=>i.gone?0:i.per&&i.startTotal?total(i)/i.startTotal:(i.amount!=null&&i.start?i.amount/i.start:1);
+// 예전 방식(800g, 40장, 4팩)은 창을 열 때 '용량 × 개수'로 바꿔 보여준다. 완료를 눌러야 저장된다
+function toCount(i){
+  if(i.gone||i.unit==="개")return;
+  if(["g","ml","장","인분"].includes(i.unit)&&i.amount){i.per=i.amount;i.perUnit=i.unit;i.startTotal=i.start||i.amount;i.amount=i.start=null}
+  else if(["g","ml","장","인분"].includes(i.unit)){i.perUnit=i.unit;i.amount=i.start=null}
+  i.unit="개";
+}
+function defaultSize(i){if(i.unit==="g")return i.amount>=2000?4:i.amount>=700?3:2;if(/가루|후추|액|연두|즙/.test(i.name))return 1;return 2}
+// 첫 버전에 저장된 데이터를 수량 방식으로 바꾼다
+function upgrade(o){
+  if(o.v===2)return{...o};
+  const f={3:1,2:.5,1:.2,0:0}[o.level??3];let amount=null,unit="개";
+  const m=/^([\d.]+)(kg|g|개|장|봉|인분)(×(\d+))?/.exec(o.qty||"");
+  if(m){if(m[4]){amount=+m[4];unit="팩"}else{amount=+m[1];unit=m[2];if(unit==="kg"){amount*=1000;unit="g"}}}
+  const i={v:2,id:o.id,name:o.name,place:o.place,box:o.box,meals:o.meals||0,unit,start:amount,amount:amount==null?null:num(amount*f),gone:f===0};
+  i.size=defaultSize(i);return i;
+}
+function save(){
+  render();
+  if(openId&&backup)return;
+  write();
+}
+function write(){
+  if(!doc){$("saveState").textContent="저장할 수 없어요";return}
+  $("saveState").textContent="저장 중…";
+  pending++;saving=saving.then(()=>doc.set({items,shelves})).finally(()=>{pending--}).then(()=>{$("saveState").textContent="저장됨"}).catch(()=>{$("saveState").textContent="저장 실패. 다시 눌러 주세요"});
+}
+const stepOf=i=>i.unit==="g"||i.unit==="ml"?100:1;
+function restore(i){i.gone=false;i.amount=i.prev??(i.start||null);save()}
+function setAmount(i,a){i.amount=a>0?num(a):null;if(i.amount!=null&&(i.start==null||i.amount>i.start))i.start=i.amount;save()}
+function eat(i){i.prev=i.amount;i.gone=true;if(i.amount!=null)i.amount=0}
+const perStep=i=>{const u=i.perUnit||"g";return u==="g"||u==="ml"?(i.per>100?100:10):u==="kg"||u==="L"?(i.per>1?.5:.1):i.per>1?1:.5};
+const less=a=>a>1?num(a-1):.5,more=a=>a<1?1:num(a+1);
+
+const inBox=b=>items.filter(i=>i.place===place&&i.box===b);
+function door(b,cls){
+  const d=el("button",null,"door "+cls);d.type="button";const here=inBox(b).filter(i=>!i.gone),peek=el("span",null,"peek");peek.append(...here.slice(0,6).map(i=>sticker(i.name,40)));
+  d.append(el("strong",NAMES[b]),el("span",here.length+"가지","small"),peek);
+  d.onclick=()=>{box=b;render();scrollTo(0,0)};return d;
+}
+// 크기는 용량을 보고 자동으로 (용량이 없으면 가루·액류만 작게)
+function sizeOf(i){
+  const w=i.per?(["g","kg","ml","L"].includes(i.perUnit||"g")?total(i):0):(i.unit==="g"||i.unit==="ml"?i.amount||0:0);
+  if(w)return w>=2000?4:w>=700?3:2;
+  return /가루|후추|액|연두|즙/.test(i.name)?1:2}
+const vol=(i,r)=>sizeOf(i)*(0.4+0.6*Math.min(r,1.5));
+const px=i=>Math.round([0,46,64,96,140][sizeOf(i)]*(0.5+0.5*Math.min(ratio(i),1.3)));
+function food(i,cap){
+  const b=el("button",null,"food");b.type="button";
+  const pic=el("span",null,"pic"),countable=COUNT.includes(i.unit)&&i.amount!=null;
+  const n=countable?Math.max(1,Math.min(Math.ceil(i.amount),12)):1;
+  const full=Math.min(px(i),cap/.72),each=n===1?full:n<=2?full*.6:n<=6?Math.max(20,full*.4):(cap<60?14:20)*(.7+.15*sizeOf(i));
+  for(let k=0;k<n;k++)pic.append(sticker(i.name,each));
+  const tag=el("span",i.name,"tag");if(label(i))tag.append(el("span",label(i),"am"));
+  b.append(pic,tag);
+  b.dataset.id=i.id;b.onclick=()=>{if(Date.now()<noClick)return;openId=i.id;backup=JSON.stringify(i);toCount(i);render()};
+  b.onpointerdown=e=>press(e,i,b);b.oncontextmenu=e=>e.preventDefault();return b;
+}
+function render(){
+  const meals=items.reduce((s,i)=>s+i.meals*ratio(i),0);
+  const eaten=items.length?Math.round(items.reduce((s,i)=>s+Math.max(0,1-ratio(i)),0)/items.length*100):0;
+  if(ready){$("summary").textContent=`${Math.round(meals/2)}일치 식량이 있어요`;$("eaten").textContent=`냉털 ${eaten}% · 하루 2끼 기준`}
+  $("places").replaceChildren(...PLACES.map(p=>btn(p,()=>{place=p;box=null;view="home";render()},p===place&&view!=="chat")));
+  $("views").replaceChildren(...[["home","보관함"],["chat","요리 상담"]].map(([k,t])=>btn(t,()=>{view=k;box=null;render()},view===k)));
+  $("chat").hidden=view!=="chat";$("home").hidden=view==="chat"||!!box;$("inside").hidden=view==="chat"||!box;
+  const f=el("div",null,"fridge"),p=el("div",null,"pantry");f.append(door("냉동","top"),door("냉장","bottom"));p.append(door("상온",""));
+  $("furniture").replaceChildren(f,p);
+  if(box)renderBox();
+  renderSheet();
+}
+let shelves={};
+const DEFAULT_SHELVES={"냉동":2,"냉장":4,"상온":3};
+const shelfCount=()=>shelves[place+"|"+box]??DEFAULT_SHELVES[box];
+const hasDoor=()=>shelves["door|"+place+"|"+box]??place==="집";
+function setShelves(n){if(!ready||!box)return;shelves={...shelves,[place+"|"+box]:Math.min(8,Math.max(1,n))};save()}
+const onDoor=i=>i.door??(i.box==="냉장"?/간장|식초|액|연두|즙|소스|잼|연유|마요|차$|오일|농축|장$/.test(i.name):/가루|마늘|버터|젓|국물팩/.test(i.name));
+const unplace=i=>{delete i.x;delete i.y;delete i.s;delete i.fy;delete i.door};
+const boxVolume=()=>inBox(box).filter(i=>!i.gone).reduce((s,i)=>s+vol(i,ratio(i)),0);
+const showCalib=on=>{$("calib").hidden=!on;$("gauge").setAttribute("aria-expanded",on)};
+function renderBox(){
+  const all=inBox(box),here=all.filter(i=>!i.gone),gone=all.filter(i=>i.gone);
+  $("boxName").textContent=`${place} ${NAMES[box]}`;
+  // 직접 맞춘 값이 있으면 그때의 꽉 찬 부피를 기준으로, 없으면 처음 넣은 양을 기준으로 계산한다
+  const now=boxVolume(),cap=shelves["cap|"+place+"|"+box]||all.reduce((s,i)=>s+vol(i,1),0);
+  const pct=cap?Math.round(now/cap*100):0;
+  $("fill").style.width=Math.min(100,pct)+"%";$("fillText").textContent=`${pct>100?"문이 안 닫혀요":pct>90?"터지기 직전":pct>60?"아직 빵빵":pct>30?"숨통 트임":"냉털 성공 임박"} ${pct}%`;
+  $("gauge").disabled=!now;
+  const cab=$("cab");
+  cab.className="cab"+(box==="냉동"?" ice":box==="상온"?" wood":"");
+  const split=box!=="상온"&&hasDoor(),zones=split?[false,true]:[false];
+  const N=shelfCount(),SUB=80;
+  const lists=zones.map(pocket=>here.filter(i=>(split&&onDoor(i))===pocket)),colsOf=pocket=>!split?4:pocket?2:3;
+  // 칸 높이는 안에 든 양에 맞춰 늘어난다
+  const H=Math.max(130,...zones.map((pk,z)=>Math.ceil(Math.ceil(lists[z].length/N)/colsOf(pk))*SUB+24));
+  $("shelfN").textContent=N+"칸";
+  $("doorBtn").hidden=box==="상온";$("doorBtn").textContent=split?"문칸 끄기":"문칸 켜기";$("less").disabled=N<=1;$("more").disabled=N>=8;
+  cab.replaceChildren(...zones.map((pocket,z)=>{
+    const col=el("div",null,"col "+(pocket?"pocket":"inner"));if(!split)col.style.flex="1";
+    if(split)col.append(el("h4",pocket?"문칸":"안쪽"));
+    const zone=el("div",null,"zone");zone.dataset.door=pocket?"1":"";zone.dataset.h=H;zone.dataset.n=N;col.append(zone);
+    zone.style.minHeight=N*H+"px";
+    for(let k=1;k<N;k++){const bd=el("div",null,"board");bd.style.top=k*H-3+"px";zone.append(bd)}
+    const list=lists[z],cols=colsOf(pocket),per=Math.max(1,Math.ceil(list.length/N));
+    const auto=list.filter(i=>i.s==null),used=Array.from({length:N},(_,k)=>list.filter(i=>i.s!=null&&Math.min(i.s,N-1)===k).length);
+    const slots=new Map();let k=0;
+    for(const i of auto){while(k<N-1&&used[k]>=per)k++;slots.set(i,[k,used[k]++])}
+    for(const i of list){
+      let x=i.x,sh=Math.min(i.s??0,N-1),fy=i.fy;
+      if(i.s==null){const [shelf,n]=slots.get(i),rows=Math.ceil(used[shelf]/cols),r=Math.floor(n/cols);
+        sh=shelf;x=(n%cols+.5)/cols;fy=(H-6-(rows-1-r)*SUB)/H}
+      const f=food(i,pocket?34:cols===4?44:50);f.style.width=`${100/cols}%`;f.style.left=x*100+"%";f.style.top=(sh+fy)*H+"px";
+      Object.assign(f.dataset,{x,s:sh,fy,door:pocket?"1":""});zone.append(f);
+    }
+    return col}));
+  $("goneN").textContent=gone.length;
+  $("goneList").replaceChildren(...gone.map(i=>btn(i.name+" 되돌리기",()=>restore(i))));
+}
+let sheetFor=null;
+const seg=(pairs,cur,pick)=>{const r=el("div",null,"seg");r.append(...pairs.map(([v,t])=>btn(t,()=>pick(v),v===cur)));return r};
+const PER_UNITS=["g","kg","ml","L","개","장","인분"];
+const perChips=(host,cur,pick)=>host.replaceChildren(...PER_UNITS.map(u=>btn(u,()=>pick(u),u===cur)));
+function renderSheet(){
+  const i=items.find(x=>x.id===openId);$("shade").hidden=!i;
+  if(!i){sheetFor=null;return}
+  const key=[i.id,i.name,i.amount,i.unit,i.per,i.perUnit].join("|");
+  if(sheetFor!==key){$("sName").replaceChildren(sticker(i.name,48));$("rName").value=i.name;$("sAmt").value=i.per&&i.amount===1?"":i.amount??"";$("sPer").value=i.per??"";sheetFor=key}
+  $("sBig").hidden=$("sUndo").hidden=!i.gone;$("sQty").hidden=$("sGone").hidden=i.gone;
+  $("sMinus").disabled=!(i.amount>.5);$("pMinus").disabled=!(i.per>perStep(i));
+  perChips($("sPerUnit"),i.perUnit||"g",u=>{if(u!==(i.perUnit||"g"))delete i.startTotal;i.perUnit=u;save()});
+  const move=(p,b)=>{if(i.place===p&&i.box===b)return;i.place=p;i.box=b;unplace(i);save()};
+  $("sMove").replaceChildren(seg(PLACES.map(p=>[p,p]),i.place,p=>move(p,i.box)),seg(Object.entries(NAMES),i.box,b=>move(i.place,b)));
+}
+
+let drag=null,noClick=0;
+// 처음 끌 때 지금 보이는 자리를 모두 기억해서, 다른 재료가 밀려나지 않게 한다
+function freeze(){for(const f of $("cab").querySelectorAll(".food")){const i=items.find(x=>x.id===f.dataset.id);if(i){i.x=+f.dataset.x;i.s=+f.dataset.s;i.fy=+f.dataset.fy;delete i.y;i.door=f.dataset.door==="1"}}}
+function press(e,i,node){
+  if(e.button>0||drag)return;
+  const x0=e.clientX,y0=e.clientY,touch=e.pointerType==="touch";let timer=null;
+  const rect=node.getBoundingClientRect(),dx=x0-(rect.left+rect.width/2),dy=y0-rect.bottom;
+  const start=(x,y)=>{
+    const ghost=node.cloneNode(true);ghost.classList.add("ghost");ghost.style.width=node.offsetWidth+"px";document.body.append(ghost);
+    node.classList.add("lifted");drag={i,node,ghost};
+    $("drops").replaceChildren(...Object.keys(NAMES).filter(b=>b!==box).map(b=>{const d=el("div",NAMES[b]+"로");d.dataset.box=b;return d}));
+    $("drops").hidden=false;move(x,y);
+  };
+  const move=(x,y)=>{
+    drag.ghost.style.left=x-dx+"px";drag.ghost.style.top=y-dy+"px";
+    const over=document.elementFromPoint(x,y)?.closest("#drops div");
+    for(const d of $("drops").children)d.classList.toggle("over",d===over);
+    if(y<60)scrollBy(0,-12);else if(y>innerHeight-130&&!over)scrollBy(0,12);
+  };
+  const onMove=ev=>{
+    if(drag){move(ev.clientX,ev.clientY);return}
+    if(Math.hypot(ev.clientX-x0,ev.clientY-y0)>8){if(touch)end();else{clearTimeout(timer);start(ev.clientX,ev.clientY)}}
+  };
+  const end=ev=>{
+    clearTimeout(timer);removeEventListener("pointermove",onMove);removeEventListener("pointerup",end);removeEventListener("pointercancel",end);
+    if(!drag)return;
+    const d=drag;drag=null;noClick=Date.now()+350;
+    const hit=ev&&ev.type==="pointerup"?document.elementFromPoint(ev.clientX,ev.clientY):null;
+    d.ghost.remove();d.node.classList.remove("lifted");$("drops").hidden=true;
+    const it=items.find(x=>x.id===d.i.id),drop=hit?.closest("#drops div"),zone=hit?.closest("#cab .zone");
+    if(!it)return render();
+    if(drop){items.splice(items.indexOf(it),1);unplace(it);it.box=drop.dataset.box;items.push(it);save()}
+    else if(zone){
+      freeze();const z=zone.getBoundingClientRect(),half=d.node.offsetWidth/2/z.width;
+      it.x=Math.min(1-half,Math.max(half,(ev.clientX-dx-z.left)/z.width));
+      const H=+zone.dataset.h,N=+zone.dataset.n,y=Math.min(N*H,Math.max(d.node.offsetHeight,ev.clientY-dy-z.top));
+      it.s=Math.min(N-1,Math.floor((y-1)/H));it.fy=(y-it.s*H)/H;delete it.y;it.door=zone.dataset.door==="1";
+      items.splice(items.indexOf(it),1);items.push(it);save();
+    }else render();
+  };
+  if(touch)timer=setTimeout(()=>start(x0,y0),300);
+  addEventListener("pointermove",onMove);addEventListener("pointerup",end);addEventListener("pointercancel",end);
+}
+document.addEventListener("touchmove",e=>{if(drag)e.preventDefault()},{passive:false});
+let backup=null;
+// × · 바깥 누르기 · Esc는 취소, 완료만 저장
+const close=()=>{const n=items.findIndex(x=>x.id===openId);if(n>=0&&backup)items[n]=JSON.parse(backup);backup=null;openId=null;render()};
+const done=()=>{document.activeElement?.blur();const c=items.find(x=>x.id===openId);
+  if(c&&c.per&&!c.gone&&!(c.startTotal>=total(c)))c.startTotal=total(c);backup=null;openId=null;save()};
+$("sClose").onclick=close;$("shade").onclick=e=>{if(e.target===$("shade"))close()};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&openId)close()});
+$("sAmt").onchange=()=>{const i=current(),v=$("sAmt").value;if(i)setAmount(i,+v)};
+$("sPer").onchange=()=>{const i=current();if(!i)return;const v=+$("sPer").value;if(v>0){i.per=v;i.perUnit=i.perUnit||"g"}else delete i.per;save()};
+$("sPer").onkeydown=e=>{if(e.key==="Enter")e.target.blur()};
+$("pMinus").onclick=()=>{const i=current();if(i&&i.per>perStep(i)){i.per=num(i.per-perStep(i));save()}};
+$("pPlus").onclick=()=>{const i=current();if(i){i.perUnit=i.perUnit||"g";i.per=num((i.per||0)+perStep(i));save()}};
+$("sDone").onclick=done;
+$("rName").onchange=()=>{const i=current(),n=$("rName").value.trim();if(i&&n){i.name=n;save()}else sheetFor=null};
+for(const id of ["rName","sAmt"])$(id).onkeydown=e=>{if(e.key==="Enter")e.target.blur()};
+const current=()=>items.find(x=>x.id===openId);
+$("sMinus").onclick=()=>{const i=current();if(i&&i.amount!=null)setAmount(i,less(i.amount))};
+$("sPlus").onclick=()=>{const i=current();if(i)setAmount(i,more(i.amount??(i.per?1:0)))};
+$("sGone").onclick=()=>{const i=current();if(!i)return;eat(i);keep(i)};
+$("sUndo").onclick=()=>{const i=current();if(i){restore(i);keep(i)}};
+function keep(i){backup=JSON.stringify(i);render();write()}
+$("tidy").onclick=()=>{inBox(box).forEach(i=>{delete i.x;delete i.y;delete i.s;delete i.fy});save()};
+$("doorBtn").onclick=()=>{if(!ready||!box)return;shelves={...shelves,["door|"+place+"|"+box]:!hasDoor()};save()};
+$("less").onclick=()=>setShelves(shelfCount()-1);$("more").onclick=()=>setShelves(shelfCount()+1);
+$("gauge").onclick=()=>{if(!ready)return;const on=$("calib").hidden;
+  if(on){const cap=shelves["cap|"+place+"|"+box],v=cap?Math.round(boxVolume()/cap*20)*5:100;$("calibRange").value=Math.min(100,v);$("calibText").textContent=$("calibRange").value+"%"}showCalib(on)};
+$("calibRange").oninput=()=>{$("calibText").textContent=$("calibRange").value+"%"};
+$("calibSave").onclick=()=>{shelves={...shelves,["cap|"+place+"|"+box]:boxVolume()*100/+$("calibRange").value};showCalib(false);save()};
+$("back").addEventListener("click",()=>showCalib(false));
+$("back").onclick=()=>{box=null;render()};
+let addPlace="집",addBox="냉동",addPerUnit="g";
+const addPerChips=()=>perChips($("nPerUnit"),addPerUnit,u=>{addPerUnit=u;addPerChips()});
+const whereSeg=()=>$("aMove").replaceChildren(seg(PLACES.map(p=>[p,p]),addPlace,p=>{addPlace=p;whereSeg()}),seg(Object.entries(NAMES),addBox,b=>{addBox=b;whereSeg()}));
+const bump=d=>{const v=+$("nAmt").value||0;$("nAmt").value=d>0?more(v):v>.5?less(v):""};
+$("nMinus").onclick=()=>bump(-1);$("nPlus").onclick=()=>bump(1);
+const closeAdd=()=>{$("addShade").hidden=true};
+$("openAdd").onclick=()=>{$("addForm").reset();addPlace=place;addBox=box;whereSeg();addPerUnit="g";addPerChips();$("aHero").replaceChildren(sticker("",48));$("addShade").hidden=false;$("nName").focus()};
+$("nName").oninput=()=>$("aHero").replaceChildren(sticker($("nName").value,48));
+$("aClose").onclick=closeAdd;$("addShade").onclick=e=>{if(e.target===$("addShade"))closeAdd()};
+$("addForm").onsubmit=e=>{e.preventDefault();const name=$("nName").value.trim();if(!name||!ready||!box)return;
+  const amount=+$("nAmt").value>0?+$("nAmt").value:null;
+  const i={v:2,id:"n"+Date.now(),name,place:addPlace,box:addBox,meals:0,unit:"개",amount,start:amount,gone:false};
+  const per=+$("nPer").value;
+  if(per>0){i.per=per;i.perUnit=addPerUnit;i.startTotal=total(i)}
+  i.size=defaultSize(i);items.push(i);place=addPlace;box=addBox;closeAdd();save()};
+function updateStock({id,remaining}){const i=items.find(x=>x.id===id);if(!i||typeof remaining!=="number")throw new Error("해당 재료 없음");if(remaining===0)eat(i);else if(i.per&&(i.amount==null||i.amount===1))i.per=remaining;else setAmount(i,remaining);save();return{ok:true,name:i.name}}
+const MODELS=["gemini-flash-latest","gemini-flash-lite-latest"];
+const DECL=[{functionDeclarations:[{name:"update_stock",description:"사용자가 재료를 먹었거나 썼다고 말했을 때만 남은 수량을 바꾼다. remaining은 재고에 적힌 단위 기준의 남은 양이고, 다 썼으면 0",
+  parameters:{type:"object",properties:{id:{type:"string"},remaining:{type:"number"}},required:["id","remaining"]}}]}];
+async function gemini(system,contents){
+  let status;
+  for(const m of MODELS){
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:"POST",
+      headers:{"Content-Type":"application/json","x-goog-api-key":read(KEY)},
+      body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents,tools:DECL})});
+    if(r.ok){const c=(await r.json()).candidates?.[0]?.content;if(!c?.parts)throw{status:0};return c}
+    status=r.status;
+    if(![404,429,500,503].includes(status)){const t=await r.text();throw{status,key:/API.?key/i.test(t)||status===401||status===403}}
+  }
+  throw{status};
+}
+async function ask(text){
+  if(!ready||$("send").disabled)return;
+  if(!read(KEY)){showKey(true);$("keyInput").focus();return}
+  $("send").disabled=true;
+  $("log").append(el("div",text,"msg me"));
+  const out=el("div","생각 중…","msg ai");$("log").append(out);out.scrollIntoView({block:"nearest"});
+  let changed=[];
+  try{
+    const stock=items.filter(i=>!i.gone).map(i=>`${i.id}|${i.place}|${NAMES[i.box]}|${i.name}|${i.per?(i.amount!=null&&i.amount!==1?`${i.amount}개 (하나당 ${i.per}${i.perUnit||"g"})`:`${i.per}${i.perUnit||"g"}`):i.amount==null?"수량 모름":i.amount+i.unit}`).join("\n");
+    const system=`너는 한국어로 대화하는 냉장고 파먹기 요리 도우미다. 아래 재고 안에서 요리를 추천한다. 점심과 저녁 두 끼, 하루 1600kcal 이내가 기본이다. 집 재료와 회사 재료는 섞지 않는다. 추천은 1~2가지, 재료 분량, 대략 칼로리, 짧은 조리 순서를 알려준다. 없는 재료가 필요하면 분명히 말한다. 마크다운 기호 없이 짧게 쓴다.
+
+[재고: id|장소|보관|이름|남은 수량]
+${stock}`;
+    const contents=[...history.slice(-8),{role:"user",parts:[{text}]}];
+    let answer="";
+    for(let turn=0;turn<4;turn++){
+      const c=await gemini(system,contents);contents.push(c); // thoughtSignature까지 그대로 돌려보낸다
+      answer=c.parts.filter(p=>p.text&&!p.thought).map(p=>p.text).join("");
+      const calls=c.parts.filter(p=>p.functionCall);
+      if(!calls.length)break;
+      contents.push({role:"user",parts:calls.map(({functionCall:f})=>{let response;
+        try{response=updateStock(f.args||{});changed.push(response.name)}catch(e){response={error:e.message}}
+        return{functionResponse:{...(f.id?{id:f.id}:{}),name:f.name,response}}})});
+    }
+    answer=answer||(changed.length?"재고에 반영했어요.":"답이 비어 있어요. 다시 보내 주세요.");
+    out.textContent=answer;history.push({role:"user",parts:[{text}]},{role:"model",parts:[{text:answer}]});
+  }catch(e){out.textContent=(changed.length?`재고(${changed.join(", ")})는 반영했어요. `:"")+(e.key?"API 키가 맞지 않아요. '키 바꾸기'로 다시 넣어주세요.":e.status===429?"무료 사용 한도를 넘었어요. 잠시 뒤에 다시 보내 주세요.":`답을 받지 못했어요. 다시 보내 주세요.${e.status?` (${e.status})`:""}`)}
+  $("send").disabled=false;
+}
+$("form").onsubmit=e=>{e.preventDefault();const t=$("q").value.trim();if(t&&!$("send").disabled){$("q").value="";ask(t)}};
+$("chips").append(...["오늘 저녁 뭐 먹지?","회사 점심 추천해줘","10분 요리"].map(t=>btn(t,()=>ask(t))));
+render();
+const STORE="naengteol:state",KEY="naengteol:gemini-key";
+const read=k=>{try{return localStorage.getItem(k)}catch{return null}};
+const local={set:async d=>localStorage.setItem(STORE,JSON.stringify(d))};
+function load(d){items=(d.items||[]).map(upgrade);shelves=d.shelves||{}}
+(()=>{
+  try{const raw=read(STORE);if(raw)load(JSON.parse(raw));localStorage.setItem("naengteol:ok","1");doc=local;ready=true;render();navigator.storage?.persist?.()}
+  catch(e){$("summary").textContent="저장된 데이터를 열 수 없어요";$("saveState").textContent="시크릿 모드라면 일반 창에서 열어주세요"}
+})();
+// 다른 탭에서 바뀐 내용을 따라간다
+addEventListener("storage",e=>{if(e.key===STORE&&e.newValue&&!openId&&!drag){load(JSON.parse(e.newValue));render()}});
+$("exportBtn").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({items,shelves})],{type:"application/json"}));
+  a.download="naengteol-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f||!ready)return;
+  try{const d=JSON.parse(await f.text());if(!Array.isArray(d.items)||!d.items.every(i=>i&&i.id&&typeof i.name==="string"&&PLACES.includes(i.place)&&i.box in NAMES))throw 0;
+    if(items.length&&!confirm(`지금 있는 재료를 지우고 백업의 ${d.items.length}개로 바꿀까요?`))return;
+    load(d);render();write()}catch{alert("냉털 백업 파일이 아니에요")}};
+const showKey=on=>{$("keyBox").hidden=!on;$("keyChange").hidden=on};
+showKey(!read(KEY));
+$("keyChange").onclick=()=>showKey(true);
+$("keySave").onclick=()=>{const k=$("keyInput").value.trim();if(!k)return;localStorage.setItem(KEY,k);$("keyInput").value="";showKey(false)};
+</script>
+</body>
+</html>
